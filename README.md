@@ -13,6 +13,7 @@
 - **Marks the message itself.** Every finding points at the exact words, with a plain explanation in Turkish or English.
 - **Compares what it says with what it is.** The address written on a link and the one it opens, the sender's name and real address, a file's name and its real type.
 - **Spots look-alike domains**: `paypa1.com`, `rnicrosoft.com`, Cyrillic letters, `bank.com.login.site`, typos, brand names with extra words.
+- **Says when it can't tell.** A text that links to a site Zoka doesn't know gets "can't tell", not a clean bill, and a one-click domain lookup.
 - **Reads raw emails**: route, SPF, DKIM and DMARC results. It also verifies DKIM signatures itself (RSA and Ed25519) and ignores "passed" headers planted by the sender.
 - **Looks inside attachments without running them**: double extensions, macros, archives, HTML login pages, scripts in SVG, PDF actions.
 - **Helps a security team**: MITRE ATT&CK techniques and defanged indicators as CSV, JSON or Markdown.
@@ -61,6 +62,7 @@ Zoka, şüpheli e-posta, SMS, link ve QR kodlarını inceleyen, tarayıcıda ça
 
 - Linkte yazan adresle açılan adresi, gönderen adıyla gerçek adresi yan yana koyar.
 - PTT, e-Devlet, HGS ve bankalar dahil Türkiye'de sık taklit edilen kurumları tanır.
+- Tanımadığı bir siteye giden kısa mesaja "temiz" demez, "emin değilim" der ve alan adını sorgulamanı önerir.
 - E-postanın tam kaynağını verirsen SPF, DKIM ve DMARC sonuçlarına ve izlediği yola bakar.
 - Ekleri çalıştırmadan inceler, göstergeleri güvenlik ekibi için dışa aktarır.
 - Mesajın tarayıcından çıkmaz. Canlı kontrole basarsan yalnızca alan adları sorulur.
