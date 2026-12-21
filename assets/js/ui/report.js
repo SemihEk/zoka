@@ -12,8 +12,8 @@ const visible = (t) => String(t).replace(/[\u202a-\u202e\u2066-\u2069]/g, '�')
 const tick = () => s('svg', { viewBox: '0 0 22 22', 'aria-hidden': 'true' }, s('path', { d: 'M4 12.5c2 1.200 3.300 3 4.200 5C10.500 11.500 14 7 19 3.500' }));
 
 function advice(r, t, lang) {
-  const p = r.playbook && r.level !== 'clear' ? playbookText(r.playbook.id, lang) : null;
-  const list = p?.act ?? (r.level === 'clear' ? t.generic.clear : t.generic.bad);
+  const p = r.playbook && r.level !== 'clear' && r.level !== 'unknown' ? playbookText(r.playbook.id, lang) : null;
+  const list = p?.act ?? (t.generic[r.level] ?? t.generic.bad);
   return part('band', t.todo, null, p ? h('p', { class: 'lead' }, p.how) : null, h('ul', { class: 'todo' }, list.map((x) => h('li', null, tick(), x))));
 }
 
@@ -103,7 +103,7 @@ const PIVOT = {
   sha256: (v) => [['VirusTotal', `https://www.virustotal.com/gui/file/${enc(v)}`]],
 };
 function iocs(r, t, lang) {
-  if (!r.iocs.length || r.level === 'clear') return null;
+  if (!r.iocs.length || r.level === 'clear' || r.level === 'unknown') return null;
   const btn = (label, fn) => h('button', { type: 'button', class: 'btn', onclick: (e) => fn(e.currentTarget) }, label);
   const give = (name, make, type) => btn(name.split('.').pop().toUpperCase(), (b) => (boxed ? copy(make(), b, t.copied) : save(name, make(), type)));
   return part('', t.ioc, t.iocSub, h('div', { class: 'scroll', tabindex: '0', role: 'group', 'aria-label': t.ioc }, h('table', null, h('thead', null, h('tr', null, h('th', null, t.type), h('th', null, t.value), h('th', null, t.look))),
@@ -123,5 +123,7 @@ function blind(r, t) {
 }
 
 export function drawReport(host, r, t, lang, groups, ctx) {
-  host.replaceChildren(...[advice(r, t, lang), versus(r, t), findings(r, t, lang, groups), links(r, t), files(r, t, lang, ctx), auth(r, t), route(r, t), live(r, t, lang, ctx), iocs(r, t, lang), blind(r, t)].filter(Boolean));
+  // When the address is the open question, the lookup is the next step, not a footnote.
+  const early = r.level === 'unknown';
+  host.replaceChildren(...[advice(r, t, lang), early ? live(r, t, lang, ctx) : null, versus(r, t), findings(r, t, lang, groups), links(r, t), files(r, t, lang, ctx), auth(r, t), route(r, t), early ? null : live(r, t, lang, ctx), iocs(r, t, lang), blind(r, t)].filter(Boolean));
 }

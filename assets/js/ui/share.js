@@ -43,7 +43,7 @@ function hang(g, { img, l }, x, top) {
 const fetchLure = (name) => new Promise((ok) => { if (!name) return ok(null); const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => ok({ img, l: LURES[name] }); img.onerror = () => ok(null); img.src = lureSrc(name); });
 
 export function drawCard(r, t, lang, lure) {
-  const c = h('canvas', { width: W, height: H, role: 'img', 'aria-label': `${t.levels[r.level]}, ${r.score}` });
+  const c = h('canvas', { width: W, height: H, role: 'img', 'aria-label': r.level === 'unknown' ? t.levels[r.level] : `${t.levels[r.level]}, ${r.score}` });
   const g = c.getContext('2d');
   g.fillStyle = '#e6e9ed'; g.fillRect(0, 0, W, H);
   const free = !lure || r.level === 'clear';
@@ -53,7 +53,7 @@ export function drawCard(r, t, lang, lure) {
   g.fillStyle = '#51565e'; g.font = '400 28px "Funnel Sans", sans-serif'; g.textAlign = 'right'; g.fillText(t.cardFoot, W - px, 72); g.textAlign = 'left';
   if (!free) hang(g, lure, 660, top);
 
-  const color = r.level === 'clear' ? '#1f2de6' : '#cf1230';
+  const color = r.level === 'clear' ? '#1f2de6' : r.level === 'unknown' ? '#0b0c0e' : '#cf1230';
   // stamp
   g.save(); g.translate(x0, top + 88); g.rotate(-0.06);
   let size = 62; const label = t.levels[r.level];
@@ -64,7 +64,7 @@ export function drawCard(r, t, lang, lure) {
   // grade
   g.lineCap = 'round';
   g.save(); g.translate(px + pw - 128, top + 122); g.strokeStyle = g.fillStyle = color; g.lineWidth = 5; g.stroke(new Path2D(ring(0, 0, 86, 66, r.score + 3)));
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 78px Shantell, cursive'; g.fillText(String(r.score), 0, -4); g.font = '600 21px Shantell, cursive'; g.fillText(t.risk, 0, 38); g.restore();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 78px Shantell, cursive'; g.fillText(r.level === 'unknown' ? '?' : String(r.score), 0, -4); g.font = '600 21px Shantell, cursive'; g.fillText(t.risk, 0, 38); g.restore();
 
   g.textBaseline = 'alphabetic'; g.fillStyle = '#0b0c0e';
   let y = top + 282;

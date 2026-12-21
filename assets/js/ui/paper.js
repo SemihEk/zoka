@@ -30,7 +30,7 @@ export function drawPaper(host, r, t, lang, { sample, lure, onShare, onCopy }) {
       r.subject ? row(t.subject, h('b', null, spot('subject', r.subject))) : null) : null,
     body, files.length ? h('ul', { class: 'clips', 'aria-label': t.files }, files) : null, ink, nums, notes);
   const more = h('button', { type: 'button', class: 'btn more', hidden: true, onclick: () => { msg.classList.remove('fold'); more.hidden = true; } }, t.showAll);
-  const count = h('b', null, String(r.score));
+  const count = h('b', null, r.level === 'unknown' ? '?' : String(r.score));
   const sheet = h('article', { class: `sheet lv-${r.level}`, 'aria-label': t.result },
     h('div', { class: 'verdict' },
       h('p', { class: 'kind' }, sample ? t.sampleTag : null, sample ? ' ' : null, t.kinds[r.kind]),
@@ -118,9 +118,12 @@ export function drawPaper(host, r, t, lang, { sample, lure, onShare, onCopy }) {
     sheet.classList.add('anim');
     host.classList.remove('sway', 'tug'); void host.offsetWidth; host.classList.add(fresh ? 'sway' : 'tug');
     const t0 = performance.now();
-    const tick = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / 700)); count.textContent = String(Math.round(r.score * (1 - (1 - k) ** 3))); if (k < 1 && sheet.isConnected) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-    setTimeout(() => { count.textContent = String(r.score); }, 900);
+    // "Can't tell" shows a question mark, not a count.
+    if (r.level !== 'unknown') {
+      const tick = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / 700)); count.textContent = String(Math.round(r.score * (1 - (1 - k) ** 3))); if (k < 1 && sheet.isConnected) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      setTimeout(() => { count.textContent = String(r.score); }, 900);
+    }
   }
   return groups;
 }
