@@ -81,3 +81,19 @@ test('live results change the verdict', async () => {
   assert.ok(after.score > before.score + 30);
   assert.ok(after.findings.some((f) => f.id === 'domain-young'));
 });
+
+test('a site nobody vouches for never gets a clean bill', async () => {
+  const trip = (host) => run(`Your trip to Warsaw Central 23.11.2026 at 06:47 Your ticket: https://www.${host}/t/NPVJ6L3P/72950214 Car: 6 Seat: 11`);
+  assert.equal((await trip('polishttrainss.com')).level, 'sus');
+  assert.equal((await trip('polishtrains.eu')).level, 'clear');
+  // Not on the brand list: only the spelling gives it away.
+  const other = await trip('nordictrainss.com');
+  assert.ok(other.findings.some((f) => f.id === 'link-misspelled' && f.vars.right === 'nordictrains'));
+  assert.equal(other.level, 'care');
+  const plain = await trip('nordictrains.com');
+  assert.equal(plain.level, 'unknown');
+  assert.equal(plain.stranger, 'nordictrains.com');
+  // Looked up and found to be nobody's.
+  const gone = await analyze({ text: plain.body }, { live: { domains: new Map([['nordictrains.com', { exists: false }]]), dkim: [] } });
+  assert.equal(gone.level, 'care');
+});
