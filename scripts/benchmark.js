@@ -7,7 +7,7 @@ import { analyze } from '../assets/js/engine/index.js';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: node scripts/benchmark.js <folder of mails>'); process.exit(1); }
-const n = { scam: 0, sus: 0, care: 0, clear: 0, unreadable: 0 };
+const n = { scam: 0, sus: 0, care: 0, unknown: 0, clear: 0, unreadable: 0 };
 for (const name of (await readdir(dir)).filter((f) => !/^(\.|cmds$)/.test(f)).sort()) {
   let bytes = await readFile(path.join(dir, name)).catch(() => null);
   if (!bytes) continue;
