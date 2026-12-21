@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Zoka</title>
+<meta name="description" content="Zoka reads a suspicious email, text, link or QR code and marks every trick in red pen. It runs in your browser; the message is never uploaded.">
+<meta property="og:title" content="Zoka">
+<meta property="og:description" content="Bu mesaj zoka mı? Şüpheli mesajı yapıştır, numaraları kırmızı kalemle çizsin.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zoka.semihekici.com/">
+<meta property="og:image" content="https://zoka.semihekici.com/docs/onizleme.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Misinayla sarkan bir zoka, iğnesinde Zoka’nın dolandırıcılık damgası bastığı bir kâğıt">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/app.css">
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#input" data-t="skip"></a>
+<main>
+<div class="bench">
+  <header class="top">
+    <a class="word" href="#top" id="top">Zoka</a>
+    <nav>
+      <a href="#quiz" data-t="navQuiz"></a>
+      <a href="#how" data-t="navHow"></a>
+      <button id="lang" type="button"></button>
+    </nav>
+  </header>
+  <div class="desk">
+    <img class="peek" src="assets/lures/yesil.webp" alt="" width="244" height="996">
+    <section class="ask">
+      <h1 data-t="title"></h1>
+      <p class="sub" data-t="sub"></p>
+      <form id="form">
+        <label for="input" data-t="label"></label>
+        <textarea id="input" rows="6" spellcheck="false" autocomplete="off"></textarea>
+        <div class="row">
+          <button class="go" type="submit" data-t="go"></button>
+          <label class="pick"><input id="file" type="file" accept=".eml,.txt,.html,.htm,.pdf,.zip,.docx,.xlsx,.svg,.ics,message/rfc822,image/*"><span data-t="pick"></span></label>
+        </div>
+        <p id="note" class="note" role="status"></p>
+      </form>
+      <details class="raw"><summary data-t="rawTitle"></summary><ul id="rawlist"></ul></details>
+    </section>
+    <section class="box">
+      <p class="tryit" id="tryit" data-t="try"></p>
+      <div class="chips" id="chips" role="group" aria-labelledby="tryit"></div>
+    </section>
+    <section class="hang" id="hang" aria-live="polite" aria-busy="true"></section>
+  </div>
+</div>
+<div class="shore">
+  <div id="report"></div>
+  <section class="part" id="quiz"></section>
+  <section class="part" id="how"></section>
+  <footer id="foot"></footer>
+</div>
+</main>
+<div class="drop" id="drop" hidden><p data-t="dropHere"></p></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 4.6"/><feComposite in="d" operator="in"/></filter></svg>
+</body>
+</html>

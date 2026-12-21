@@ -1,0 +1,37 @@
+Delivered-To: elif.aydin@example.com
+Received: from mx2.example.com (mx2.example.com [192.0.2.25])
+ by mailstore.example.com (Postfix) with ESMTPS id 7C21A4009F
+ (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384);
+ Mon, 21 Dec 2026 07:42:19 +0000 (UTC)
+Authentication-Results: mx2.example.com;
+ spf=softfail smtp.mailfrom=bounce@srv138.example.net;
+ dkim=none;
+ dmarc=fail (p=NONE) header.from=rnicrosoftonline-verify.com
+Received: from srv138.example.net (unknown [198.51.100.77])
+ by mx2.example.com (Postfix) with ESMTP id 4F1B22E1C4
+ for <elif.aydin@example.com>; Mon, 21 Dec 2026 07:42:11 +0000 (UTC)
+Received: from localhost (localhost [127.0.0.1])
+ by srv138.example.net (Exim 4.96) with local;
+ Mon, 21 Dec 2026 07:25:03 +0000
+Return-Path: <bounce@srv138.example.net>
+X-PHP-Originating-Script: 1004:mailer.php
+From: =?UTF-8?B?TWljcm9zb2Z0IDM2NSBHw7x2ZW5saWs=?= <no-reply@rnicrosoftonline-verify.com>
+Reply-To: <m365.support.desk@gmail.com>
+To: elif.aydin@example.com
+Subject: =?UTF-8?B?xZ5pZnJlbml6aW4gc8O8cmVzaSBidWfDvG4gZG9sdXlvcg==?=
+Date: Mon, 21 Dec 2026 07:25:03 +0000
+Message-ID: <8f21c0.1766301903@srv138.example.net>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PHA+TWVyaGFiYSw8L3A+CjxwPk1pY3Jvc29mdCAzNjUgaGVzYWLEsW7EsXrE
+sW4gxZ9pZnJlc2kgPGI+YnVnw7xuIDIzLjU5J2RhPC9iPiBzb25hIGVyaXlvci4gTWV2Y3V0IMWf
+aWZyZW5pemkga29ydW1hayBpw6dpbiAyNCBzYWF0IGnDp2luZGUgZG/En3J1bGFtYSB5YXBtYW7E
+sXogZ2VyZWtpeW9yOjwvcD4KPHA+PGEgaHJlZj0iaHR0cHM6Ly9sb2dpbi5ybmljcm9zb2Z0b25s
+aW5lLXZlcmlmeS5jb20vb2F1dGgyL2F1dGhvcml6ZT9jbGllbnQ9bTM2NSNaV3hwWmk1aGVXUnBi
+a0JsZUdGdGNHeGxMbU52YlE9PSI+aHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tLzwv
+YT48L3A+CjxwPsSwxZ9sZW0geWFwxLFsbWF6c2EgaGVzYWLEsW7EsXogYXNrxLF5YSBhbMSxbmFj
+YWssIGdlbGVuIGUtcG9zdGFsYXLEsW7EsXogc2lsaW5lY2VrdGlyLjwvcD4KPHA+TWljcm9zb2Z0
+IEhlc2FwIEVraWJpPC9wPgo8aW1nIHNyYz0iaHR0cHM6Ly9ybmljcm9zb2Z0b25saW5lLXZlcmlm
+eS5jb20vby5naWY/aWQ9ODgyMSIgd2lkdGg9IjEiIGhlaWdodD0iMSI+PC9ib2R5PjwvaHRtbD4=
