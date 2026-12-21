@@ -100,6 +100,7 @@ textarea:focus-visible { outline-offset: -1px; outline-width: 2px; }
 .kind { grid-column: 1 / -1; color: var(--soft); font-size: 16px; }
 .stamp { justify-self: start; filter: url(#rough); transform: rotate(-4deg); border: 5px solid currentColor; outline: 2px solid currentColor; outline-offset: -11px; padding: 15px 26px 14px; font: 800 clamp(24px, 3.5vw, 46px)/1 var(--display); letter-spacing: 0; color: var(--pen); margin: 6px 0 6px 4px; }
 .lv-clear .stamp, .lv-clear .grade { color: var(--biro); }
+.lv-unknown .stamp, .lv-unknown .grade { color: var(--ink); }
 .anim .stamp { animation: slam .32s .55s cubic-bezier(.2,.8,.3,1) both; }
 @keyframes slam { 0% { opacity: 0; transform: rotate(-9deg) scale(1.7); } 70% { opacity: 1; transform: rotate(-4deg) scale(.96); } 100% { transform: rotate(-4deg); } }
 .grade { position: relative; width: 124px; height: 102px; display: grid; place-content: center; text-align: center; color: var(--pen); font-family: var(--hand); line-height: 1; }
