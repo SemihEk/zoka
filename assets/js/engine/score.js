@@ -11,7 +11,7 @@ export const WEIGHT = { critical: 0.58, high: 0.32, medium: 0.14, low: 0.05, inf
 // A few clues are close to proof, a few overlap with others.
 const SPECIAL = {
   'otp-request': 0.7, clickfix: 0.66, 'malicious-command': 0.55, sextortion: 0.64, 'fake-police': 0.62, 'seed-phrase': 0.6,
-  'auth-spf-fail': 0.2, 'credential-request': 0.2, 'url-login-words': 0.03, 'call-number': 0.12, 'generic-greeting': 0.02, 'image-only': 0.1, 'sender-invalid': 0.36,
+  'link-misspelled': 0.2, 'auth-spf-fail': 0.2, 'credential-request': 0.2, 'url-login-words': 0.03, 'call-number': 0.12, 'generic-greeting': 0.02, 'image-only': 0.1, 'sender-invalid': 0.36,
 };
 
 const DISGUISE = new Set(['bidi-text', 'invisible-chars', 'mixed-alphabet', 'fancy-text', 'dotted-words']);

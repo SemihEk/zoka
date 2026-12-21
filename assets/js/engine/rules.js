@@ -88,6 +88,9 @@ export const RULES = {
   'link-lookalike': r('critical', 'link', ['T1566.002', 'T1583.001'],
     ['Link imitates {brand}', '{domain} is not {brand}. {why}'],
     ['Link {brand} taklidi', '{domain}, {brand} değil. {why}']),
+  'link-misspelled': r('high', 'link', ['T1566.002', 'T1583.001'],
+    ['The address is misspelled', 'It says “{written}”, but the words are “{right}”. An extra letter is a classic way to copy a real address that is already taken.'],
+    ['Adres yanlış yazılmış', '“{written}” yazıyor ama kelimelerin doğrusu “{right}”. Araya fazladan harf koymak, gerçek bir adresi taklit etmenin bilinen yoludur.']),
   'link-fakegov': r('high', 'link', ['T1566.002', 'T1583.001'],
     ['Fake government address', '{domain} borrows the word “gov”. Real Turkish government sites end in .gov.tr.'],
     ['Sahte devlet adresi', '{domain} içinde “gov” geçiyor ama gerçek devlet siteleri .gov.tr ile biter.']),
@@ -412,6 +415,7 @@ export function why(look, domain, official, lang) {
     case 'subdomain':
       return tr ? `Marka adı baş tarafta duruyor ama açılan site ${domain}.` : `The brand name sits in front, but the site that opens is ${domain}.`;
     case 'typo':
+      if (look.doubled) return tr ? `${q(look.written)} yazılmış, içinde fazladan ya da eksik bir çift harf var. Bilinen adres ${official}.` : `It's spelled ${q(look.written)}, with a letter doubled or dropped. The real address is ${official}.`;
       return look.written?.includes('-')
         ? (tr ? 'Araya fazladan bir tire konmuş.' : 'It has an extra hyphen in it.')
         : (tr ? `${q(look.written)} yazılmış, bir harf farklı.` : `It's spelled ${q(look.written)}, one letter off.`);

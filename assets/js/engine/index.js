@@ -335,15 +335,17 @@ export async function analyze(input, opts = {}) {
       if (r.ageDays < 120) add('domain-young', { domain, ageDays: r.ageDays, date: r.created.slice(0, 10) }, places(domain), r.ageDays < 14 ? 'critical' : r.ageDays < 45 ? 'high' : 'medium');
       else if (r.ageDays > 1095) add('domain-old', { domain, years: Math.floor(r.ageDays / 365.25), date: r.created.slice(0, 4) }, places(domain));
     }
-    if (r.exists === false) add('domain-missing', { domain }, places(domain));
+    // Someone just sent this link, and nobody owns the name: it was made up or already pulled.
+    if (r.exists === false) add('domain-missing', { domain }, places(domain), mail ? undefined : 'high');
     else if (domain === senderReg && r.mx === false) add('domain-no-mx', { domain }, [{ where: 'from-addr' }]);
     if (domain === senderReg && !verified && r.dmarc && (r.dmarc.policy === 'none' || r.dmarc.policy === null)) add('dmarc-policy-none', { domain });
   }
 
   // 13 ── the story behind it
   const kinds = new Set([...claimed.map((c) => c.brand.kind), ...links.map((l) => l.look?.brand?.kind), senderLook?.brand?.kind].filter(Boolean));
-  const badLink = has('brand-link-mismatch', 'link-text-mismatch', 'link-lookalike', 'link-fakegov') || links.some((l) => l.flags.some((f) => rankOf(f) >= RANK.medium));
-  const strongLink = findings.some((f) => ['brand-link-mismatch', 'link-text-mismatch', 'link-lookalike', 'link-fakegov', 'mailto-trap'].includes(f.id) && rankOf(f) >= RANK.high) || links.some((l) => l.flags.some((f) => rankOf(f) >= RANK.high));
+  // Real companies misspell their own names too, so spelling alone doesn't make a phishing story.
+  const badLink = has('brand-link-mismatch', 'link-text-mismatch', 'link-lookalike', 'link-fakegov') || links.some((l) => l.flags.some((f) => f.id !== 'link-misspelled' && rankOf(f) >= RANK.medium));
+  const strongLink = findings.some((f) => ['brand-link-mismatch', 'link-text-mismatch', 'link-lookalike', 'link-fakegov', 'mailto-trap'].includes(f.id) && rankOf(f) >= RANK.high) || links.some((l) => l.flags.some((f) => f.id !== 'link-misspelled' && rankOf(f) >= RANK.high));
   const count = (...ids) => findings.filter((f) => ids.includes(f.id)).length;
   const signals = {
     kind, kinds, badLink, strongLink, link: web.length > 0, freemail: free, thread, count,
@@ -364,6 +366,10 @@ export async function analyze(input, opts = {}) {
   const doubt = findings.reduce((d, f) => d * (1 - weightOf(f)), 1);
   const playbook = trust < 0.5 || doubt > 0.87 || body.length > 12_000 ? null : pickPlaybook(signals);
   const verdict = score(findings, { trust, playbook, density });
+  // No trick found is not the same as knowing the site. Without a verified sender to lean on,
+  // an address outside the list gets "can't tell", never a clean bill.
+  const stranger = mail ? null : web.find((l) => !l.official) ?? null;
+  if (stranger && verdict.level === 'clear') verdict.level = 'unknown';
 
   findings.sort((a, b) => rankOf(b) - rankOf(a) || weightOf(b) - weightOf(a));
 
@@ -371,7 +377,7 @@ export async function analyze(input, opts = {}) {
     kind, file: !!src.file, refanged: !!src.refanged, truncated,
     mail, from, reply, subject, body, html: useHtml ? { hidden: html.hidden, images: html.images.length } : null,
     links, files, hops, auth, verified, free, senderBrand, senderLook, claimed,
-    findings, playbook, trust, ...verdict,
+    findings, playbook, trust, ...verdict, stranger: stranger?.info.registered ?? null,
     phones: scan.phones, live: opts.live ?? null,
   };
   report.table = claimTable(report, main);

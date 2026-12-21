@@ -176,6 +176,54 @@ const affixy = (s) => s !== '' && AFFIX_RE.test(s);
 // Ordinary words that happen to be one letter away from a brand.
 const COMMON = new Set('cloud clouds stream streams stead apply apples google goggle amazing chased getit steals outlooks discards'.split(' '));
 
+// The brand list can't name every train line and hotel. For the rest there is spelling:
+// when a name only makes sense as ordinary words once a doubled letter is dropped
+// (polishttrainss), say so.
+const PLAIN = `account address agency air airline airlines airport airways apartment apartments arena art auto baltic bank beach bed bike
+black blue board boat bonus book booking bookings books box british bus business buy campus car card care cargo cars cash center central centre
+change charge check checkin choice church cinema city class clean clear clinic coach coffee college company concert connect control cottage
+country credit cruise daily data dental design digital direct discount doctor dollar double dream drive driver driving easy east education
+electric energy english estate euro europe event events exchange express family farm fashion fast ferries ferry festival finance find fine first fit
+flight flights flower flowers food football forest free french fresh friend friends furniture future game games garden german gold good grand
+green group guide health heating help hill holiday holidays home homes hospital hostel hostels hotel hotels house housing insurance invest
+italian italy jobs kids kitchen lake land language latvia law learn legal library life light line lines lithuania living loan loans local london
+lounge luggage luxury market master media medical metro mobile money mortgage motor motors mountain museum music national nature news night
+nordic north office offer offers online open order orders outlet palace paper paris park parking parts party pass passenger passport pay
+people personal pharmacy phone photo pizza planet planning plus poland polish polska pool post power press price prices private property public
+quick radio rail rails railway railways real red rent rental rentals rentacar report rescue reservation reservations resort restaurant ride river road
+room rooms route royal running safe sale sales school science sea seat seats service services ship shipping shoes shop shopping simple
+sky small smart social solar solution solutions source south spanish speed sport sports spring star station stay stop store street student
+studio studios summer sun super supply swiss system taxi team tech tennis theatre ticket tickets time tour tourism tours tower town toy toys trade
+traffic trail train trains transfer transfers transit transport travel travels trip trips turkey turkish university vacation valley video villa villas
+visa visit warsaw watch water weather wedding west white wild wine winter woman women wood work world young your
+bilet biletler otel oteller tatil ucak ucus otobus tren seyahat tur turlar araba arac kiralama kiralik emlak ev evler yemek okul hastane
+eczane sigorta haber spor moda mobilya bahce cicek kitap oyun saat gozluk ayakkabi giyim taksit anadolu istanbul ankara izmir antalya`.split(/\s+/);
+const squeeze = (s) => s.replace(/(.)\1+/g, '$1');
+const WORDS = new Set([...PLAIN, ...AFFIX].filter((w) => w.length > 2));
+const SQUEEZED = new Map([...WORDS].map((w) => [squeeze(w), w]));
+const LONGEST = Math.max(...[...WORDS].map((w) => w.length));
+/** Fewest dictionary words that spell the whole string, or null. */
+function spell(s, dict) {
+  const best = [[]];
+  for (let i = 1; i <= s.length; i++) for (let j = Math.max(0, i - LONGEST); j <= i - 3; j++) {
+    const w = best[j] && dict(s.slice(j, i));
+    if (w && (!best[i] || best[i].length > best[j].length + 1)) best[i] = [...best[j], w];
+  }
+  return best[s.length] ?? null;
+}
+/** polishttrainss → polishtrains. Null when the name is spelled fine or isn't made of known words. */
+export function misspelled(hostOrInfo) {
+  const h = typeof hostOrInfo === 'string' ? parseHost(hostOrInfo) : hostOrInfo;
+  if (h.ip || h.idn || !h.main || h.main.length < 9 || h.main.length > 40) return null;
+  const written = h.main.replace(/-/g, '');
+  if (!/^[a-z]+$/.test(written) || !/(.)\1/.test(written) || spell(written, (w) => (WORDS.has(w) ? w : null))) return null;
+  const words = spell(squeeze(written), (w) => SQUEEZED.get(w));
+  if (!words || words.length < 2 || !words.some((w) => w.length > 4)) return null;
+  // Only extra letters count: that is how a copy is made when the real name is taken.
+  const right = words.join('');
+  return right.length < written.length ? { written: h.main, right } : null;
+}
+
 // Brand names that are also plain words. "garanti.com" proves nothing on its own.
 const WORDY = new Set('turkiye garanti ziraat office sahibinden emniyet apple steam chase wise ledger adobe zoom amazon'.split(' '));
 const LABELS = BRANDS.flatMap((b) => b.labels.map((l) => ({ b, l, sk: skeleton(l), wordy: WORDY.has(l) })));
@@ -244,6 +292,11 @@ export function findLookalike(hostOrInfo) {
       const rest = subTokens.filter((t) => t !== l);
       if (spelled || (rest.length && rest.some(affixy))) add(1, 'subdomain', b, l, { spelled });
       else if (l.length > 3 && !wordy && !/^(work|tech)$/.test(b.kind)) add(2, 'subdomain', b, l, { weak: true });
+    }
+    // polishttrainss: the right letters in the right order, some of them twice
+    if (l.length >= 7 && !wordy) {
+      const t = [flat, ...tokens].find((x) => x !== l && squeeze(x) === squeeze(l));
+      if (t) add(0, 'typo', b, l, { written: t, doubled: true });
     }
     if (l.length >= 6 && !wordy) {
       for (const t of new Set([flat, ...tokens])) {

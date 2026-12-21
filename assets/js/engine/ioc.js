@@ -25,7 +25,7 @@ export function collectIocs(r) {
     out.push({ type, value: v, defanged: safe, note });
   };
   const known = (d) => !d || officialBrand(d) || FREEMAIL.has(d) || ESP.has(d);
-  const shady = r.level !== 'clear';
+  const shady = r.level !== 'clear' && r.level !== 'unknown';
 
   for (const l of r.links) {
     if (!l.host || l.official && !l.flags.length) continue;

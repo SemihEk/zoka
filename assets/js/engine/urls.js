@@ -1,7 +1,7 @@
 // Finds links, unwraps the corporate and marketing wrappers around them, and
 // takes the address apart piece by piece.
 
-import { parseHost, findLookalike, officialBrand, isIPv4, isIPv6, toUnicode, TLD_BAD, TLD_MEH } from './domain.js';
+import { parseHost, findLookalike, officialBrand, isIPv4, isIPv6, toUnicode, TLD_BAD, TLD_MEH, misspelled } from './domain.js';
 import { BRANDS } from './brands.js';
 import { b64ToBytes, decodeBytes } from './mime.js';
 import { scriptOf, uniq, looksRandom } from './text.js';
@@ -198,7 +198,7 @@ export function analyzeUrl(raw, ctx = {}) {
   } else {
     if (look?.how === 'fakegov') flag('link-fakegov', { domain: info.registered });
     else if (look) flag('link-lookalike', { domain: info.registered, brand: look.brand.name, official: look.brand.domains[0], look },
-      look.how === 'homoglyph' || look.spelled ? 'critical' : look.how === 'tld' || look.weak ? 'medium' : 'high');
+      look.how === 'homoglyph' || look.spelled || look.doubled ? 'critical' : look.how === 'tld' || look.weak ? 'medium' : 'high');
     else if (info.idn) {
       const uni = toUnicode(host);
       const mixed = /[a-z]/.test(uni) && [...uni].some((c) => scriptOf(c));
@@ -217,6 +217,8 @@ export function analyzeUrl(raw, ctx = {}) {
     if (/^(forms\.gle|forms\.office\.com|forms\.microsoft\.com|telegra\.ph|linktr\.ee|graph\.org|jotform\.com|form\.jotform\.com|www\.jotform\.com|typeform\.com|formspree\.io)$/.test(host)) flag('url-free-host', { host });
     const m = info.main ?? '';
     if (!official && !look && !info.hosting && !info.idn && looksRandom(m)) flag('url-random', { label: m });
+    const slip = !look && !official && !info.hosting ? misspelled(info) : null;
+    if (slip) flag('link-misspelled', { domain: info.registered, ...slip });
     if (!look && !official) {
       const path = dec(u.pathname + u.search).toLowerCase();
       const b = BRANDS.find((x) => x.labels.some((l) => l.length >= 5 && new RegExp(`(^|[^a-z])${l}([^a-z]|$)`).test(path)));
